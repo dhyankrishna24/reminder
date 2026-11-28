@@ -40,7 +40,7 @@ class ReminderAlertService : Service() {
             putExtra("REMINDER_ID", reminderId)
             putExtra("REMINDER_TITLE", title)
             putExtra("REMINDER_NOTES", notes)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
 
         val fullScreenPendingIntent = PendingIntent.getActivity(
