@@ -5,8 +5,14 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReminderDao {
+    @Query("SELECT * FROM reminders ORDER BY isCompleted ASC, triggerTimeMillis ASC")
+    fun getAllReminders(): Flow<List<Reminder>>
+
     @Query("SELECT * FROM reminders WHERE isCompleted = 0 ORDER BY triggerTimeMillis ASC")
     fun getActiveReminders(): Flow<List<Reminder>>
+
+    @Query("SELECT * FROM reminders WHERE isCompleted = 1 ORDER BY triggerTimeMillis DESC")
+    fun getCompletedReminders(): Flow<List<Reminder>>
 
     @Query("SELECT * FROM reminders WHERE isPendingAlert = 1 LIMIT 1")
     suspend fun getPendingAlert(): Reminder?

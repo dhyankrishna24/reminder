@@ -10,6 +10,8 @@ data class Reminder(
     val title: String,
     val notes: String = "",
     val triggerTimeMillis: Long,
+    val category: String = "General ⏰", // "Birthday 🎂", "Anniversary ❤️", "Event 📅", "Task 📝", "Medicine 💊", "General ⏰"
+    val repeatMode: String = "None", // "None", "Yearly", "Monthly", "Weekly", "Daily"
     val isPendingAlert: Boolean = false,
     val isCompleted: Boolean = false
 )

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import com.example.reminder.data.Reminder
 import com.example.reminder.receiver.AlarmReceiver
+import java.util.Calendar
 
 object ReminderScheduler {
     fun schedule(context: Context, reminder: Reminder) {
@@ -15,6 +16,8 @@ object ReminderScheduler {
             putExtra("REMINDER_ID", reminder.id)
             putExtra("REMINDER_TITLE", reminder.title)
             putExtra("REMINDER_NOTES", reminder.notes)
+            putExtra("REMINDER_CATEGORY", reminder.category)
+            putExtra("REMINDER_REPEAT", reminder.repeatMode)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
@@ -35,6 +38,18 @@ object ReminderScheduler {
                 pendingIntent
             )
         }
+    }
+
+    fun calculateNextOccurrence(triggerTime: Long, repeatMode: String): Long {
+        val cal = Calendar.getInstance().apply { timeInMillis = triggerTime }
+        when (repeatMode) {
+            "Yearly" -> cal.add(Calendar.YEAR, 1)
+            "Monthly" -> cal.add(Calendar.MONTH, 1)
+            "Weekly" -> cal.add(Calendar.WEEK_OF_YEAR, 1)
+            "Daily" -> cal.add(Calendar.DAY_OF_YEAR, 1)
+            else -> return triggerTime
+        }
+        return cal.timeInMillis
     }
 
     fun cancel(context: Context, reminderId: Long) {

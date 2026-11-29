@@ -35,11 +35,15 @@ class ReminderAlertService : Service() {
         val reminderId = intent?.getLongExtra("REMINDER_ID", -1L) ?: -1L
         val title = intent?.getStringExtra("REMINDER_TITLE") ?: "Reminder Alert"
         val notes = intent?.getStringExtra("REMINDER_NOTES") ?: ""
+        val category = intent?.getStringExtra("REMINDER_CATEGORY") ?: "General ⏰"
+        val repeatMode = intent?.getStringExtra("REMINDER_REPEAT") ?: "None"
 
         val fullScreenIntent = Intent(this, FullScreenReminderActivity::class.java).apply {
             putExtra("REMINDER_ID", reminderId)
             putExtra("REMINDER_TITLE", title)
             putExtra("REMINDER_NOTES", notes)
+            putExtra("REMINDER_CATEGORY", category)
+            putExtra("REMINDER_REPEAT", repeatMode)
             setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
 
@@ -50,9 +54,10 @@ class ReminderAlertService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val notificationTitle = if (category.contains("Birthday")) "🎂 $title" else title
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(title)
+            .setContentTitle(notificationTitle)
             .setContentText(notes.ifEmpty { "Tap to view reminder" })
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)

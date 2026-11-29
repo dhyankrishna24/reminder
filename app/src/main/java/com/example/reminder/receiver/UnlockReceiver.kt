@@ -17,10 +17,12 @@ class UnlockReceiver : BroadcastReceiver() {
                 val pendingReminder = db.reminderDao().getPendingAlert()
                 if (pendingReminder != null) {
                     val alertIntent = Intent(context, FullScreenReminderActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         putExtra("REMINDER_ID", pendingReminder.id)
                         putExtra("REMINDER_TITLE", pendingReminder.title)
                         putExtra("REMINDER_NOTES", pendingReminder.notes)
+                        putExtra("REMINDER_CATEGORY", pendingReminder.category)
+                        putExtra("REMINDER_REPEAT", pendingReminder.repeatMode)
                     }
                     context.startActivity(alertIntent)
                 }
