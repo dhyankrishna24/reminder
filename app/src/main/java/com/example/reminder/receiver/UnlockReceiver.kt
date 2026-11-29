@@ -14,15 +14,17 @@ class UnlockReceiver : BroadcastReceiver() {
         if (intent.action == Intent.ACTION_USER_PRESENT) {
             val db = AppDatabase.getDatabase(context)
             CoroutineScope(Dispatchers.IO).launch {
-                val pendingReminder = db.reminderDao().getPendingAlert()
-                if (pendingReminder != null) {
+                val reminder = db.reminderDao().getPendingAlert()
+                    ?: db.reminderDao().getDueReminder(System.currentTimeMillis())
+
+                if (reminder != null) {
                     val alertIntent = Intent(context, FullScreenReminderActivity::class.java).apply {
                         setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        putExtra("REMINDER_ID", pendingReminder.id)
-                        putExtra("REMINDER_TITLE", pendingReminder.title)
-                        putExtra("REMINDER_NOTES", pendingReminder.notes)
-                        putExtra("REMINDER_CATEGORY", pendingReminder.category)
-                        putExtra("REMINDER_REPEAT", pendingReminder.repeatMode)
+                        putExtra("REMINDER_ID", reminder.id)
+                        putExtra("REMINDER_TITLE", reminder.title)
+                        putExtra("REMINDER_NOTES", reminder.notes)
+                        putExtra("REMINDER_CATEGORY", reminder.category)
+                        putExtra("REMINDER_REPEAT", reminder.repeatMode)
                     }
                     context.startActivity(alertIntent)
                 }

@@ -17,6 +17,9 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE isPendingAlert = 1 LIMIT 1")
     suspend fun getPendingAlert(): Reminder?
 
+    @Query("SELECT * FROM reminders WHERE isCompleted = 0 AND triggerTimeMillis <= :currentTime ORDER BY triggerTimeMillis ASC LIMIT 1")
+    suspend fun getDueReminder(currentTime: Long): Reminder?
+
     @Query("SELECT * FROM reminders WHERE id = :id")
     suspend fun getReminderById(id: Long): Reminder?
 

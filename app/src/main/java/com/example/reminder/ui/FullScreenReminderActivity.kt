@@ -14,11 +14,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Snooze
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -162,12 +163,12 @@ fun SamsungReminderAlertUI(
     val isBirthday = category.contains("Birthday")
     val isAnniversary = category.contains("Anniversary")
 
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val infiniteTransition = rememberInfiniteTransition(label = "gentlePulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1.0f,
-        targetValue = 1.2f,
+        targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1100, easing = FastOutSlowInEasing),
+            animation = tween(1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "scale"
@@ -199,7 +200,33 @@ fun SamsungReminderAlertUI(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
+            // Header: Category Pill & Current Date/Time
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Silent Badge
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.White.copy(alpha = 0.08f),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.NotificationsOff,
+                            contentDescription = "Silent",
+                            tint = Color.White.copy(alpha = 0.6f),
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Silent Reminder • Opened on Unlock",
+                            color = Color.White.copy(alpha = 0.65f),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = primaryColor.copy(alpha = 0.2f),
@@ -239,11 +266,11 @@ fun SamsungReminderAlertUI(
                         isBirthday -> Icons.Default.Cake
                         isAnniversary -> Icons.Default.Favorite
                         category.contains("Event") -> Icons.Default.Event
-                        else -> Icons.Default.Alarm
+                        else -> Icons.Default.NotificationsActive
                     }
                     Icon(
                         imageVector = icon,
-                        contentDescription = "Alert",
+                        contentDescription = "Reminder Icon",
                         tint = primaryColor,
                         modifier = Modifier.size(50.dp)
                     )
@@ -265,9 +292,9 @@ fun SamsungReminderAlertUI(
                 ) {
                     if (isBirthday) {
                         Text(
-                            text = "🎉 Don't forget to wish them today!",
+                            text = "🎉 Today is their special day!",
                             color = primaryColor,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(bottom = 6.dp)
                         )
@@ -332,7 +359,7 @@ fun SamsungReminderAlertUI(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { onSnooze(10) },
+                        onClick = { onSnooze(15) },
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp),
@@ -341,7 +368,7 @@ fun SamsungReminderAlertUI(
                     ) {
                         Icon(Icons.Default.Snooze, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = "Snooze 10m", fontSize = 14.sp)
+                        Text(text = "Snooze 15m", fontSize = 14.sp)
                     }
 
                     OutlinedButton(

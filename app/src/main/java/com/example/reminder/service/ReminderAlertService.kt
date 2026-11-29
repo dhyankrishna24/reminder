@@ -3,20 +3,15 @@ package com.example.reminder.service
 import android.app.*
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.Ringtone
-import android.media.RingtoneManager
 import android.os.*
 import androidx.core.app.NotificationCompat
 import com.example.reminder.ui.FullScreenReminderActivity
 
 class ReminderAlertService : Service() {
-    private var ringtone: Ringtone? = null
-    private var vibrator: Vibrator? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     companion object {
-        const val CHANNEL_ID = "full_screen_reminder_channel"
+        const val CHANNEL_ID = "silent_full_screen_reminder_channel"
         const val NOTIFICATION_ID = 9999
     }
 
@@ -33,7 +28,7 @@ class ReminderAlertService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val reminderId = intent?.getLongExtra("REMINDER_ID", -1L) ?: -1L
-        val title = intent?.getStringExtra("REMINDER_TITLE") ?: "Reminder Alert"
+        val title = intent?.getStringExtra("REMINDER_TITLE") ?: "Reminder"
         val notes = intent?.getStringExtra("REMINDER_NOTES") ?: ""
         val category = intent?.getStringExtra("REMINDER_CATEGORY") ?: "General ⏰"
         val repeatMode = intent?.getStringExtra("REMINDER_REPEAT") ?: "None"
@@ -56,44 +51,23 @@ class ReminderAlertService : Service() {
 
         val notificationTitle = if (category.contains("Birthday")) "🎂 $title" else title
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(notificationTitle)
-            .setContentText(notes.ifEmpty { "Tap to view reminder" })
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setContentText(notes.ifEmpty { "Reminder ready - tap to view" })
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setFullScreenIntent(fullScreenPendingIntent, true)
-            .setOngoing(true)
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .setSilent(true)
             .build()
 
         startForeground(NOTIFICATION_ID, notification)
-        playAlarm()
 
-        return START_STICKY
-    }
-
-    private fun playAlarm() {
-        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        ringtone = RingtoneManager.getRingtone(applicationContext, alarmUri)?.apply {
-            audioAttributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-            play()
-        }
-
-        vibrator = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        val pattern = longArrayOf(0, 1000, 500, 1000)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
-        } else {
-            vibrator?.vibrate(pattern, 0)
-        }
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        ringtone?.stop()
-        vibrator?.cancel()
         if (wakeLock?.isHeld == true) {
             wakeLock?.release()
         }
@@ -106,11 +80,12 @@ class ReminderAlertService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Reminder Full Screen Alerts",
+                "Silent Full-Screen Reminders",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Shows full screen alerts when reminders trigger or phone unlocks"
-                setBypassDnd(true)
+                description = "Shows silent full-screen alerts when phone is opened"
+                setSound(null, null)
+                enableVibration(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             val manager = getSystemService(NotificationManager::class.java)
